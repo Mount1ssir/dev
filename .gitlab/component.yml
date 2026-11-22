@@ -1,0 +1,36 @@
+stages:
+  - build
+  - publish
+
+build_backend_jar:
+  stage: build
+  image: eclipse-temurin:21-jdk
+  rules:
+    - if: '$COMPONENT == "backend"'
+  script:
+    - cd "$CI_PROJECT_DIR/travelo_backend"
+    - bash ./mvnw -B package -DskipTests
+  artifacts:
+    paths:
+      - travelo_backend/target/travelo_backend-0.0.1-SNAPSHOT.jar
+
+publish_image:
+  stage: publish
+  image: docker:24.0.5-cli
+  services:
+    - name: docker:24.0.5-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: "tcp://docker:2376"
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_TLS_VERIFY: "1"
+    DOCKER_CERT_PATH: "/certs/client"
+  before_script:
+    - docker login -u mustaph4 -p "$DOCKER_HUP_PW"
+  script:
+    - IMAGE="mustaph4/travelo-${COMPONENT}:${CI_COMMIT_SHORT_SHA}"
+    - CONTEXT="$CI_PROJECT_DIR/travelo_${COMPONENT}"
+    - ls -la "$CI_PROJECT_DIR"
+    - test -f "$CONTEXT/Dockerfile"
+    - docker build -t "$IMAGE" "$CONTEXT"
+    - docker push "$IMAGE"
