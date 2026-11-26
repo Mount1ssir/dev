@@ -1,0 +1,15 @@
+frontend:
+  variables:
+    COMPONENT: frontend
+  trigger:
+    include:
+      - local: .gitlab/component.yml
+    strategy: depend
+
+backend:
+  variables:
+    COMPONENT: backend
+  trigger:
+    include:
+      - local: .gitlab/component.yml
+    strategy: depend
